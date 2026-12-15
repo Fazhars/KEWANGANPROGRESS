@@ -601,6 +601,7 @@ function dismissInbox(id) {
       transactions: [],
       projects: [],
       goals: [],
+      pendingInbox: [],
       allocations: [
         { id: 301, name: 'Mak Ayah', mode: 'percent', value: 20, color: '#ec4899' },
         { id: 302, name: 'Halaqah & Daurah', mode: 'percent', value: 15, color: '#10b981' },
@@ -759,6 +760,7 @@ function dismissInbox(id) {
       s.projects = s.projects || [];
       s.goals = s.goals || [];
       s.allocations = s.allocations || [];
+      s.pendingInbox = s.pendingInbox || [];
       // If existing user already has data, don't force tutorial automatically
       if (s.tutorialDone === undefined) {
         s.tutorialDone = (s.transactions.length > 0 || s.projects.length > 0 || s.walletList.some(w => w.initial > 0));
