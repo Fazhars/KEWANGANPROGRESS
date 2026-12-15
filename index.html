@@ -14,92 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <div id="integrations-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-lg w-full p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-    <h3 class="text-lg font-bold text-slate-900">🤖 Telegram Bot &amp; Auto-Detect Bank</h3>
-
-    <!-- Telegram 1-Click Link -->
-    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100 space-y-2.5">
-      <div class="text-xs font-extrabold text-sky-900 uppercase">1. Sambung Telegram Bot (1-Klik)</div>
-      <p class="text-xs text-sky-800">Salin arahan di bawah dan hantar kepada bot Telegram anda untuk aktifkan rekod 3 saat &amp; auto-reminder:</p>
-      <div class="flex gap-2">
-        <input type="text" id="tg-link-cmd" readonly class="w-full px-3 py-2 rounded-xl border bg-white text-xs font-mono" />
-        <button onclick="copyField('tg-link-cmd')" class="shrink-0 px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Salin</button>
-      </div>
-    </div>
-
-    <!-- Auto-Detect Webhook Info -->
-    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-      <div class="text-xs font-extrabold text-slate-800 uppercase">2. Laluan B: Auto-Detect (MacroDroid / Gmail)</div>
-      <p class="text-xs text-slate-600">Gunakan URL Webhook (POST) dan User ID ini dalam MacroDroid atau Google Apps Script:</p>
-      <div>
-        <label class="text-[11px] font-bold text-slate-500">Webhook URL:</label>
-        <div class="flex gap-2 mt-1">
-          <input type="text" id="webhook-url-field" readonly value="https://kkosduyolkixnpxaiivn.supabase.co/functions/v1/telegram-bot?action=autodetect" class="w-full px-3 py-2 rounded-xl border bg-white text-[11px] font-mono" />
-          <button onclick="copyField('webhook-url-field')" class="shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Salin</button>
-        </div>
-      </div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-500">User ID Anda:</label>
-        <div class="flex gap-2 mt-1">
-          <input type="text" id="user-id-field" readonly class="w-full px-3 py-2 rounded-xl border bg-white text-[11px] font-mono" />
-          <button onclick="copyField('user-id-field')" class="shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Salin</button>
-        </div>
-      </div>
-    </div>
-
-    <button onclick="closeModal('integrations-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold cursor-pointer">Tutup</button>
-  </div>
-</div>
-
   <script>
-    function openIntegrationsModal() {
-  if (!currentUser) return;
-  document.getElementById('tg-link-cmd').value = `/link ${currentUser.id}`;
-  document.getElementById('user-id-field').value = currentUser.id;
-  document.getElementById('integrations-modal').classList.remove('hidden');
-}
-
-function copyField(id) {
-  navigator.clipboard.writeText(document.getElementById(id).value).then(() => showToast('Berjaya disalin!', '📋'));
-}
-
-function renderInbox() {
-  const inbox = state.pendingInbox || [];
-  document.getElementById('inbox-banner').classList.toggle('hidden', inbox.length === 0);
-  document.getElementById('inbox-count').textContent = inbox.length;
-  document.getElementById('inbox-list').innerHTML = inbox.map(item => `
-    <div class="p-3.5 rounded-2xl bg-white border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <div class="text-xs font-bold text-slate-900">${escapeHtml(item.title)}</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">${item.date} • ${getWalletLabel(item.wallet)} • <strong class="${item.type==='income'?'text-emerald-600':'text-rose-600'}">${item.type==='income'?'+':'-'}${fmtRM(item.amount)}</strong></div>
-      </div>
-      <div class="flex gap-2 shrink-0">
-        <button onclick="approveInbox(${item.id})" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">✓ Sahkan</button>
-        <button onclick="dismissInbox(${item.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold cursor-pointer">✕ Abai</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function approveInbox(id) {
-  const item = (state.pendingInbox || []).find(x => x.id === id);
-  if (!item) return;
-  state.transactions.push({
-    id: item.id, date: item.date, type: item.type, wallet: item.wallet, toWallet: null,
-    category: item.type === 'income' ? 'Pendapatan Lain' : 'Keperluan (Needs)',
-    title: item.title, amount: Number(item.amount)
-  });
-  state.pendingInbox = state.pendingInbox.filter(x => x.id !== id);
-  saveState();
-  showToast('Transaksi disahkan & masuk baki!', '✅');
-}
-
-function dismissInbox(id) {
-  state.pendingInbox = (state.pendingInbox || []).filter(x => x.id !== id);
-  saveState();
-}
-
     tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] } } } }
   </script>
   <style>
@@ -114,7 +29,6 @@ function dismissInbox(id) {
     .tab-btn.active { background-color: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* Spotlight Tutorial */
     #tour-spotlight {
       position: fixed;
       z-index: 60;
@@ -165,16 +79,13 @@ function dismissInbox(id) {
         <h1 class="text-2xl font-extrabold text-slate-900">Pengurus Kewangan</h1>
         <p class="text-sm text-slate-500">Track duit keluar masuk, semua bank &amp; e-wallet, agihan bajet dan projek.</p>
       </div>
-
       <button type="button" onclick="triggerInstallApp()" class="install-app-btn w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
         <span>📲</span> Pasang Sebagai App (Install di Telefon / PC)
       </button>
-
       <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100">
         <button type="button" onclick="setAuthMode('login')" id="btn-mode-login" class="py-2 rounded-lg text-sm font-bold bg-white text-slate-900 shadow-xs cursor-pointer">Log Masuk</button>
         <button type="button" onclick="setAuthMode('signup')" id="btn-mode-signup" class="py-2 rounded-lg text-sm font-bold text-slate-500 cursor-pointer">Daftar Baru</button>
       </div>
-
       <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Alamat Emel</label>
@@ -187,7 +98,6 @@ function dismissInbox(id) {
         <p id="auth-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 p-3 rounded-xl"></p>
         <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition cursor-pointer">Log Masuk</button>
       </form>
-
       <p class="text-[11px] text-center text-slate-400">Data kewangan anda 100% peribadi dan auto-sync ke semua peranti anda.</p>
     </div>
   </section>
@@ -216,6 +126,7 @@ function dismissInbox(id) {
               <span>+</span><span>Rekod</span>
             </button>
             <button id="btn-wallets" onclick="openWalletSettingsModal()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer" title="Urus Bank & e-Wallet">🏦 <span class="hidden md:inline">Akaun</span></button>
+            <button onclick="openIntegrationsModal()" class="px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs transition cursor-pointer" title="Sambung Telegram & Auto-Detect">🤖</button>
             <button onclick="startTour()" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs transition cursor-pointer" title="Ulang Tutorial">❓</button>
             <button onclick="pullFromCloud(true)" class="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition cursor-pointer" title="Sync sekarang">🔄</button>
             <button onclick="openImportPasteModal()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer" title="Import / Backup">📋</button>
@@ -237,26 +148,29 @@ function dismissInbox(id) {
 
       <!-- TAB 1: DASHBOARD -->
       <div id="view-dashboard" class="space-y-7">
+
+        <!-- Banner Pengguna Baru -->
         <div id="onboarding-banner" class="hidden card p-5 sm:p-6 bg-emerald-50/80 border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <!-- Inbox Auto-Detect (Muncul automatik bila MacroDroid / Gmail kesan transaksi) -->
-<div id="inbox-banner" class="hidden card p-5 bg-sky-50/80 border-sky-200 space-y-3">
-  <div class="flex items-center justify-between">
-    <div>
-      <h2 class="text-sm font-extrabold text-sky-900">📥 Inbox Auto-Detect Bank &amp; e-Wallet</h2>
-      <p class="text-xs text-sky-800/80">Klik <strong>✓ Sahkan</strong> untuk masukkan ke baki, atau <strong>✕</strong> untuk abaikan.</p>
-    </div>
-    <span id="inbox-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-600 text-white">0</span>
-  </div>
-  <div id="inbox-list" class="space-y-2"></div>
-</div>
           <div>
             <h2 class="text-base font-extrabold text-emerald-900">👋 Mula Track Duit Anda Dalam 1 Minit</h2>
             <p class="text-xs sm:text-sm text-emerald-800/80 mt-1">1) Set baki bank/e-wallet semasa anda, 2) Rekod belanja harian — siap! Nak tengok panduan langkah demi langkah?</p>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
-            <button onclick="startTour()" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer">❓ Mula Tutorial</button><button onclick="openIntegrationsModal()" class="px-2.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs transition cursor-pointer" title="Sambung Telegram & Auto-Detect">🤖</button>
+            <button onclick="startTour()" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer">❓ Mula Tutorial</button>
             <button onclick="openWalletSettingsModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">🏦 Set Bank &amp; e-Wallet</button>
           </div>
+        </div>
+
+        <!-- Inbox Auto-Detect (Duduk berasingan supaya sentiasa muncul bila ada transaksi auto-detect!) -->
+        <div id="inbox-banner" class="hidden card p-5 bg-sky-50/80 border-sky-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold text-sky-900">📥 Inbox Auto-Detect Bank &amp; e-Wallet</h2>
+              <p class="text-xs text-sky-800/80">Klik <strong>✓ Sahkan</strong> untuk masukkan ke baki, atau <strong>✕ Abai</strong>.</p>
+            </div>
+            <span id="inbox-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-600 text-white">0</span>
+          </div>
+          <div id="inbox-list" class="space-y-2"></div>
         </div>
 
         <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -402,6 +316,44 @@ function dismissInbox(id) {
   </div>
 
   <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Integrasi Telegram & Auto-Detect -->
+  <div id="integrations-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-lg font-bold text-slate-900">🤖 Telegram Bot &amp; Auto-Detect Bank</h3>
+
+      <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100 space-y-2.5">
+        <div class="text-xs font-extrabold text-sky-900 uppercase">1. Sambung Telegram Bot (1-Klik)</div>
+        <p class="text-xs text-sky-800">Salin arahan di bawah dan hantar kepada bot Telegram anda untuk aktifkan rekod 3 saat &amp; auto-reminder:</p>
+        <div class="flex gap-2">
+          <input type="text" id="tg-link-cmd" readonly class="w-full px-3 py-2 rounded-xl border bg-white text-xs font-mono" />
+          <button onclick="copyField('tg-link-cmd')" class="shrink-0 px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Salin</button>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="text-xs font-extrabold text-slate-800 uppercase">2. Auto-Detect Bank (Automate / Gmail)</div>
+        <p class="text-xs text-slate-600">Gunakan Webhook URL (POST) dan User ID ini dalam app Automate atau Google Apps Script:</p>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">Webhook URL:</label>
+          <div class="flex gap-2 mt-1">
+            <input type="text" id="webhook-url-field" readonly value="https://kkosduyolkixnpxaiivn.supabase.co/functions/v1/telegram-bot?action=autodetect" class="w-full px-3 py-2 rounded-xl border bg-white text-[11px] font-mono" />
+            <button onclick="copyField('webhook-url-field')" class="shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Salin</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-500">User ID Anda:</label>
+          <div class="flex gap-2 mt-1">
+            <input type="text" id="user-id-field" readonly class="w-full px-3 py-2 rounded-xl border bg-white text-[11px] font-mono" />
+            <button onclick="copyField('user-id-field')" class="shrink-0 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Salin</button>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="closeModal('integrations-modal')" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold cursor-pointer">Tutup</button>
+    </div>
+  </div>
+
   <div id="install-guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5">
       <div class="flex items-center gap-3">
@@ -599,9 +551,9 @@ function dismissInbox(id) {
         { id: 'cash', name: 'Tunai', icon: '💵', initial: 0 }
       ],
       transactions: [],
+      pendingInbox: [],
       projects: [],
       goals: [],
-      pendingInbox: [],
       allocations: [
         { id: 301, name: 'Mak Ayah', mode: 'percent', value: 20, color: '#ec4899' },
         { id: 302, name: 'Halaqah & Daurah', mode: 'percent', value: 15, color: '#10b981' },
@@ -616,122 +568,49 @@ function dismissInbox(id) {
 
     // ==================== INTERACTIVE STEP-BY-STEP TUTORIAL ====================
     const TOUR_STEPS = [
-      {
-        target: null, icon: '👋', title: 'Selamat Datang ke Pengurus Kewangan!',
-        desc: 'Jom ambil masa 30 saat untuk kenal 5 butang utama dalam app ini. Semua data anda disimpan peribadi & auto-sync antara telefon dan laptop!'
-      },
-      {
-        target: '#btn-wallets', icon: '🏦', title: 'Langkah 1: Set Bank & e-Wallet',
-        desc: 'Klik butang ini dulu untuk masukkan baki semasa bank anda (Maybank, CIMB, BSN, Bank Islam), e-Wallet (TNG, MAE, ShopeePay), dan Tunai.'
-      },
-      {
-        target: '#btn-quick-add', icon: '💸', title: 'Langkah 2: Rekod Pantas Harian',
-        desc: 'Setiap kali beli makan, dapat elaun, atau topup e-Wallet dari bank (guna mod Transfer), klik butang hijau "+ Rekod" ini.'
-      },
-      {
-        target: '#card-safe-spend', icon: '💎', title: 'Langkah 3: Duit Selamat Belanja',
-        desc: 'Ini angka paling penting! Ia kira baki sebenar yang SELAMAT untuk anda guna selepas tolak hutang/bil wajib dan duit kos projek.'
-      },
-      {
-        target: '#tab-allocation', icon: '🥧', title: 'Langkah 4: Agihan Duit & Target',
-        desc: 'Di tab Agihan, bahagikan duit bersih anda ikut sampul (Mak Ayah, Halaqah, Needs, Wants). Di tab Target pula, tulis bil wajib & Wishlist.'
-      },
-      {
-        target: '#tab-projects', icon: '📁', title: 'Langkah 5: Projek & Quran For Friends',
-        desc: 'Kalau anda buat bisnes kecil atau Projek Quran For Friends, buka tab ini! Ada Template 1-klik yang asingkan duit kos amanah & untung secara automatik.'
-      }
+      { target: null, icon: '👋', title: 'Selamat Datang ke Pengurus Kewangan!', desc: 'Jom ambil masa 30 saat untuk kenal 5 butang utama dalam app ini. Semua data anda disimpan peribadi & auto-sync antara telefon dan laptop!' },
+      { target: '#btn-wallets', icon: '🏦', title: 'Langkah 1: Set Bank & e-Wallet', desc: 'Klik butang ini dulu untuk masukkan baki semasa bank anda (Maybank, CIMB, BSN, Bank Islam), e-Wallet (TNG, MAE, ShopeePay), dan Tunai.' },
+      { target: '#btn-quick-add', icon: '💸', title: 'Langkah 2: Rekod Pantas Harian', desc: 'Setiap kali beli makan, dapat elaun, atau topup e-Wallet dari bank (guna mod Transfer), klik butang hijau "+ Rekod" ini.' },
+      { target: '#card-safe-spend', icon: '💎', title: 'Langkah 3: Duit Selamat Belanja', desc: 'Ini angka paling penting! Ia kira baki sebenar yang SELAMAT untuk anda guna selepas tolak hutang/bil wajib dan duit kos projek.' },
+      { target: '#tab-allocation', icon: '🥧', title: 'Langkah 4: Agihan Duit & Target', desc: 'Di tab Agihan, bahagikan duit bersih anda ikut sampul (Mak Ayah, Halaqah, Needs, Wants). Di tab Target pula, tulis bil wajib & Wishlist.' },
+      { target: '#tab-projects', icon: '📁', title: 'Langkah 5: Projek & Quran For Friends', desc: 'Kalau anda buat bisnes kecil atau Projek Quran For Friends, buka tab ini! Ada Template 1-klik yang asingkan duit kos amanah & untung secara automatik.' }
     ];
 
     let tourIdx = 0, tourActive = false;
-
-    function startTour() {
-      switchTab('dashboard');
-      tourIdx = 0;
-      tourActive = true;
-      renderTourStep();
-    }
-
+    function startTour() { switchTab('dashboard'); tourIdx = 0; tourActive = true; renderTourStep(); }
     function renderTourStep() {
-      const step = TOUR_STEPS[tourIdx];
-      const backdrop = document.getElementById('tour-backdrop');
-      const spotlight = document.getElementById('tour-spotlight');
-      const card = document.getElementById('tour-card');
-
+      const step = TOUR_STEPS[tourIdx], backdrop = document.getElementById('tour-backdrop'), spotlight = document.getElementById('tour-spotlight'), card = document.getElementById('tour-card');
       document.getElementById('tour-step-badge').textContent = `Langkah ${tourIdx + 1} / ${TOUR_STEPS.length}`;
       document.getElementById('tour-icon').textContent = step.icon;
       document.getElementById('tour-title').textContent = step.title;
       document.getElementById('tour-desc').textContent = step.desc;
       document.getElementById('tour-prev-btn').classList.toggle('invisible', tourIdx === 0);
       document.getElementById('tour-next-btn').textContent = tourIdx === TOUR_STEPS.length - 1 ? 'Mula Guna! 🎉' : 'Seterusnya →';
-      document.getElementById('tour-dots').innerHTML = TOUR_STEPS.map((_, i) =>
-        `<span class="w-2 h-2 rounded-full ${i === tourIdx ? 'bg-emerald-500 w-4' : 'bg-slate-200'} transition-all"></span>`
-      ).join('');
-
+      document.getElementById('tour-dots').innerHTML = TOUR_STEPS.map((_, i) => `<span class="w-2 h-2 rounded-full ${i === tourIdx ? 'bg-emerald-500 w-4' : 'bg-slate-200'} transition-all"></span>`).join('');
       card.classList.remove('hidden');
-
       const el = step.target ? document.querySelector(step.target) : null;
-      if (el) {
-        backdrop.classList.add('hidden');
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(() => positionSpotlight(el), 120);
-      } else {
-        spotlight.classList.add('hidden');
-        backdrop.classList.remove('hidden');
-        card.style.top = '50%';
-        card.style.left = '50%';
-        card.style.transform = 'translate(-50%, -50%)';
-      }
+      if (el) { backdrop.classList.add('hidden'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => positionSpotlight(el), 120); }
+      else { spotlight.classList.add('hidden'); backdrop.classList.remove('hidden'); card.style.top = '50%'; card.style.left = '50%'; card.style.transform = 'translate(-50%, -50%)'; }
     }
-
     function positionSpotlight(el) {
       if (!tourActive) return;
-      const r = el.getBoundingClientRect();
-      const pad = 6;
-      const spotlight = document.getElementById('tour-spotlight');
-      const card = document.getElementById('tour-card');
-
+      const r = el.getBoundingClientRect(), pad = 6, spotlight = document.getElementById('tour-spotlight'), card = document.getElementById('tour-card');
       spotlight.classList.remove('hidden');
-      spotlight.style.top = `${r.top - pad}px`;
-      spotlight.style.left = `${r.left - pad}px`;
-      spotlight.style.width = `${r.width + pad * 2}px`;
-      spotlight.style.height = `${r.height + pad * 2}px`;
-
-      // Smart card placement (below or above target)
-      const cardH = card.offsetHeight || 220;
-      const spaceBelow = window.innerHeight - r.bottom;
+      spotlight.style.top = `${r.top - pad}px`; spotlight.style.left = `${r.left - pad}px`;
+      spotlight.style.width = `${r.width + pad * 2}px`; spotlight.style.height = `${r.height + pad * 2}px`;
+      const cardH = card.offsetHeight || 220, spaceBelow = window.innerHeight - r.bottom;
       const topPos = spaceBelow > cardH + 24 ? r.bottom + 16 : Math.max(16, r.top - cardH - 16);
       card.style.top = `${Math.min(window.innerHeight - cardH - 16, Math.max(16, topPos))}px`;
-      card.style.left = '50%';
-      card.style.transform = 'translateX(-50%)';
+      card.style.left = '50%'; card.style.transform = 'translateX(-50%)';
     }
-
-    function nextTourStep() {
-      if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
-      else endTour(true);
-    }
-
-    function prevTourStep() {
-      if (tourIdx > 0) { tourIdx--; renderTourStep(); }
-    }
-
+    function nextTourStep() { if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); } else endTour(true); }
+    function prevTourStep() { if (tourIdx > 0) { tourIdx--; renderTourStep(); } }
     function endTour(markDone = false) {
       tourActive = false;
-      document.getElementById('tour-backdrop').classList.add('hidden');
-      document.getElementById('tour-spotlight').classList.add('hidden');
-      document.getElementById('tour-card').classList.add('hidden');
-      if (markDone && !state.tutorialDone) {
-        state.tutorialDone = true;
-        saveState();
-        showToast('Tutorial selesai! Selamat mengurus kewangan.', '🎉');
-      }
+      ['tour-backdrop', 'tour-spotlight', 'tour-card'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      if (markDone && !state.tutorialDone) { state.tutorialDone = true; saveState(); showToast('Tutorial selesai! Selamat mengurus kewangan.', '🎉'); }
     }
-
-    window.addEventListener('resize', () => {
-      if (tourActive && TOUR_STEPS[tourIdx]?.target) {
-        const el = document.querySelector(TOUR_STEPS[tourIdx].target);
-        if (el) positionSpotlight(el);
-      }
-    });
+    window.addEventListener('resize', () => { if (tourActive && TOUR_STEPS[tourIdx]?.target) { const el = document.querySelector(TOUR_STEPS[tourIdx].target); if (el) positionSpotlight(el); } });
 
     // ==================== PWA INSTALL ====================
     function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
@@ -739,11 +618,46 @@ function dismissInbox(id) {
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; updateInstallButtons(); });
     window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; updateInstallButtons(); showToast('App dipasang!', '📲'); });
     async function triggerInstallApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') deferredInstallPrompt = null;
-      } else document.getElementById('install-guide-modal').classList.remove('hidden');
+      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; if (outcome === 'accepted') deferredInstallPrompt = null; }
+      else document.getElementById('install-guide-modal').classList.remove('hidden');
+    }
+
+    // ==================== TELEGRAM & INBOX AUTO-DETECT ====================
+    function openIntegrationsModal() {
+      if (!currentUser) return;
+      document.getElementById('tg-link-cmd').value = `/link ${currentUser.id}`;
+      document.getElementById('user-id-field').value = currentUser.id;
+      document.getElementById('integrations-modal').classList.remove('hidden');
+    }
+    function copyField(id) {
+      navigator.clipboard.writeText(document.getElementById(id).value).then(() => showToast('Berjaya disalin!', '📋'));
+    }
+    function renderInbox() {
+      const inbox = state.pendingInbox || [];
+      document.getElementById('inbox-banner').classList.toggle('hidden', inbox.length === 0);
+      document.getElementById('inbox-count').textContent = inbox.length;
+      document.getElementById('inbox-list').innerHTML = inbox.map(item => `
+        <div class="p-3.5 rounded-2xl bg-white border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-900">${escapeHtml(item.title)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${item.date} • ${getWalletLabel(item.wallet)} • <strong class="${item.type==='income'?'text-emerald-600':'text-rose-600'}">${item.type==='income'?'+':'-'}${fmtRM(item.amount)}</strong></div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="approveInbox(${item.id})" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">✓ Sahkan</button>
+            <button onclick="dismissInbox(${item.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold cursor-pointer">✕ Abai</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function approveInbox(id) {
+      const item = (state.pendingInbox || []).find(x => x.id === id); if (!item) return;
+      state.transactions.push({ id: item.id, date: item.date, type: item.type, wallet: item.wallet, toWallet: null, category: item.type === 'income' ? 'Pendapatan Lain' : 'Keperluan (Needs)', title: item.title, amount: Number(item.amount) });
+      state.pendingInbox = state.pendingInbox.filter(x => x.id !== id);
+      saveState(); showToast('Transaksi disahkan & masuk baki!', '✅');
+    }
+    function dismissInbox(id) {
+      state.pendingInbox = (state.pendingInbox || []).filter(x => x.id !== id);
+      saveState();
     }
 
     // ==================== STATE MIGRATION ====================
@@ -757,14 +671,11 @@ function dismissInbox(id) {
         ];
       }
       s.transactions = s.transactions || [];
+      s.pendingInbox = s.pendingInbox || [];
       s.projects = s.projects || [];
       s.goals = s.goals || [];
       s.allocations = s.allocations || [];
-      s.pendingInbox = s.pendingInbox || [];
-      // If existing user already has data, don't force tutorial automatically
-      if (s.tutorialDone === undefined) {
-        s.tutorialDone = (s.transactions.length > 0 || s.projects.length > 0 || s.walletList.some(w => w.initial > 0));
-      }
+      if (s.tutorialDone === undefined) s.tutorialDone = (s.transactions.length > 0 || s.projects.length > 0 || s.walletList.some(w => w.initial > 0));
       return s;
     }
 
@@ -786,38 +697,27 @@ function dismissInbox(id) {
       document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Log Masuk' : 'Daftar Akaun Baru';
       document.getElementById('auth-error').classList.add('hidden');
     }
-
     async function handleAuth(e) {
-      e.preventDefault();
-      if (!sb) return;
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
+      e.preventDefault(); if (!sb) return;
+      const email = document.getElementById('auth-email').value.trim(), password = document.getElementById('auth-password').value;
       const errEl = document.getElementById('auth-error'), btn = document.getElementById('auth-submit-btn');
       errEl.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Sebentar...';
       try {
         if (authMode === 'signup') {
-          const { data, error } = await sb.auth.signUp({ email, password });
-          if (error) throw error;
-          if (!data.session) {
-            errEl.textContent = 'Akaun berjaya didaftar! Sila semak emel anda untuk pengesahan.';
-            errEl.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 p-3 rounded-xl';
-            errEl.classList.remove('hidden');
-          } else showToast('Akaun berjaya didaftar!', '🎉');
+          const { data, error } = await sb.auth.signUp({ email, password }); if (error) throw error;
+          if (!data.session) { errEl.textContent = 'Akaun berjaya didaftar! Sila semak emel anda untuk pengesahan.'; errEl.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 p-3 rounded-xl'; errEl.classList.remove('hidden'); }
+          else showToast('Akaun berjaya didaftar!', '🎉');
         } else {
-          const { error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
+          const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error;
           showToast('Berjaya log masuk!', '👋');
         }
       } catch (err) {
         errEl.textContent = err.message === 'Invalid login credentials' ? 'Emel atau kata laluan tidak tepat.' : err.message;
-        errEl.className = 'text-xs font-semibold text-rose-600 bg-rose-50 p-3 rounded-xl';
-        errEl.classList.remove('hidden');
+        errEl.className = 'text-xs font-semibold text-rose-600 bg-rose-50 p-3 rounded-xl'; errEl.classList.remove('hidden');
       } finally { btn.disabled = false; btn.textContent = authMode === 'login' ? 'Log Masuk' : 'Daftar Akaun Baru'; }
     }
-
     async function logout() { if (!confirm('Log keluar daripada akaun ini?')) return; await sb.auth.signOut(); currentUser = null; state = JSON.parse(JSON.stringify(EMPTY_USER_STATE)); showAuthUI(); }
     function showAuthUI() { document.getElementById('auth-screen').classList.remove('hidden'); document.getElementById('app-shell').classList.add('hidden'); updateInstallButtons(); }
-
     async function onUserSignedIn(user) {
       currentUser = user;
       document.getElementById('auth-screen').classList.add('hidden');
@@ -828,7 +728,6 @@ function dismissInbox(id) {
       catch { state = normalizeState(null); }
       switchTab(state.activeTab || 'dashboard');
       await pullFromCloud(false);
-      // Auto-launch interactive tutorial for brand new users
       if (!state.tutorialDone) setTimeout(() => startTour(), 450);
     }
 
@@ -845,16 +744,14 @@ function dismissInbox(id) {
       localStorage.setItem(userCacheKey(), JSON.stringify(state));
       renderAll();
       setCloudPill('syncing', '🔄 Menyimpan...');
-      clearTimeout(pushTimer);
-      pushTimer = setTimeout(pushToCloud, 700);
+      clearTimeout(pushTimer); pushTimer = setTimeout(pushToCloud, 700);
     }
     async function pushToCloud() {
       if (!sb || !currentUser) return;
       if (!navigator.onLine) { setCloudPill('offline', '📴 Offline'); return; }
       try {
         const { error } = await sb.from('user_finance_data').upsert({ user_id: currentUser.id, payload: state, updated_at: new Date().toISOString() });
-        if (error) throw error;
-        setCloudPill('synced', '☁️ Diselaras');
+        if (error) throw error; setCloudPill('synced', '☁️ Diselaras');
       } catch (err) { console.error(err); setCloudPill('error', '⚠️ Gagal Sync'); }
     }
     async function pullFromCloud(notify = false) {
@@ -866,12 +763,8 @@ function dismissInbox(id) {
         if (error) throw error;
         if (data && data.payload) {
           const cloudTime = data.payload.updatedAt || new Date(data.updated_at).getTime();
-          if (cloudTime > (state.updatedAt || 0)) {
-            state = normalizeState(data.payload);
-            localStorage.setItem(userCacheKey(), JSON.stringify(state));
-            renderAll();
-            if (notify) showToast('Data terkini ditarik!', '☁️');
-          } else if ((state.updatedAt || 0) > cloudTime) await pushToCloud();
+          if (cloudTime > (state.updatedAt || 0)) { state = normalizeState(data.payload); localStorage.setItem(userCacheKey(), JSON.stringify(state)); renderAll(); if (notify) showToast('Data terkini ditarik!', '☁️'); }
+          else if ((state.updatedAt || 0) > cloudTime) await pushToCloud();
         } else await pushToCloud();
         setCloudPill('synced', '☁️ Diselaras');
       } catch (err) { console.error(err); setCloudPill('error', '⚠️ Ralat Cloud'); }
